@@ -19,6 +19,9 @@ jobs:
             exit 1
           fi
           curl --fail --silent --show-error \
+            -X POST \
             -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            "$SUPABASE_URL/auth/v1/health" > /dev/null
+            -H "Content-Type: application/json" \
+            -d "{}" \
+            "$SUPABASE_URL/rest/v1/rpc/keepalive" > /dev/null
           echo "Consulta keep-alive exitosa"

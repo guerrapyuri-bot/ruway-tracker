@@ -155,3 +155,17 @@ GRANT EXECUTE ON FUNCTION public.es_admin() TO authenticated;
 -- Endurecimiento de la función interna de RLS automático de Supabase:
 -- no requiere ejecución directa desde API por roles públicos ni autenticados.
 REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+
+-- 9. Función mínima de keep-alive para generar actividad en Postgres desde GitHub Actions
+CREATE OR REPLACE FUNCTION public.keepalive()
+RETURNS timestamptz
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $$
+  SELECT now();
+$$;
+
+REVOKE ALL ON FUNCTION public.keepalive() FROM PUBLIC, authenticated;
+GRANT EXECUTE ON FUNCTION public.keepalive() TO anon;

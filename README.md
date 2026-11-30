@@ -72,6 +72,7 @@ La migración inicial no requiere ejecutar la CLI de Supabase; se aplica directa
 2. Para el workflow programado [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) (cada 3 días), configura en GitHub (**Settings → Secrets and variables → Actions**) los secretos:
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
+   - El workflow realiza un `POST` a `/rest/v1/rpc/keepalive` (`public.keepalive()` con `SECURITY INVOKER`, `SET search_path = ''`, que solo retorna `now()` y tiene `EXECUTE` exclusivo para `anon`) para generar actividad real en PostgreSQL y evitar la pausa por inactividad del plan gratuito sin exponer ninguna tabla.
 
 ## Formato del CSV
 
