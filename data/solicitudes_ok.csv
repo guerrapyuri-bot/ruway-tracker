@@ -1,0 +1,21 @@
+codigo;fecha_solicitud;cliente;email;servicio;monto_estimado;estado
+SOL-101;02/11/2026;Andina Logística S.A.C.;contacto1@example.com;Consultoría IA;4500.00;Nueva
+SOL-102;03/11/2026;Clínica San Martín;contacto2@example.com;Automatización;3200.50;En proceso
+SOL-103;04/11/2026;Financiera Pacífico Sur;contacto3@example.com;Datos;6800.00;Cotizada
+SOL-104;05/11/2026;Agroindustrias Núñez E.I.R.L.;contacto4@example.com;Agentes IA;9500.00;Ganada
+SOL-105;06/11/2026;Constructora León & Asociados;contacto5@example.com;Consultoría IA;2800.00;Perdida
+SOL-106;07/11/2026;Textiles Cóndor S.A.;contacto6@example.com;Automatización;S/ 4100.00;Nueva
+SOL-107;08/11/2026;Minera Río Claro;contacto7@example.com;Datos;12500.00;Cotizada
+SOL-108;09/11/2026;Inmobiliaria Vásquez;contacto8@example.com;Agentes IA;7400.00;En proceso
+SOL-109;10/11/2026;Grupo Médico Álamos;contacto9@example.com;Consultoría IA;5100.00;Ganada
+SOL-110;11/11/2026;Transportes Rápidos Perú;contacto10@example.com;Automatización;3600.00;Nueva
+SOL-111;12/11/2026;Distribuidora Chávez;contacto11@example.com;Datos;4900.75;Cotizada
+SOL-112;13/11/2026;Educación Digital Lima;contacto12@example.com;Agentes IA;8200.00;Ganada
+SOL-113;14/11/2026;Laboratorio BioSalud;contacto13@example.com;Consultoría IA;3900.00;Perdida
+SOL-114;15/11/2026;Comercializadora Peña;contacto14@example.com;Automatización;2750.00;En proceso
+SOL-115;16/11/2026;Consultores Jurídicos Díaz;contacto15@example.com;Datos;5400.00;Nueva
+SOL-116;17/11/2026;Supermercados La Unión;contacto16@example.com;Agentes IA;11200.00;Cotizada
+SOL-117;18/11/2026;Energía Solar del Norte;contacto17@example.com;Consultoría IA;6300.00;Ganada
+SOL-118;19/11/2026;Servicios Portuarios Callao;contacto18@example.com;Automatización;S/ 4850.00;En proceso
+SOL-119;20/11/2026;Café Orgánico Junín;contacto19@example.com;Datos;2950.00;Nueva
+SOL-120;21/11/2026;Tecnología Médica Perú;contacto20@example.com;Agentes IA;8900.00;Cotizada

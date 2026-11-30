@@ -1,0 +1,13 @@
+codigo;fecha_solicitud;cliente;email;servicio;monto_estimado;estado
+SOL-ERR-01;31/02/2026;Fecha Inválida S.A.;err1@example.com;Datos;1500.00;Nueva
+SOL-ERR-02;31/12/2099;Fecha Futura S.A.;err2@example.com;Datos;1500.00;Nueva
+SOL-ERR-03;15/11/2026;Email Mal Formado;correo-invalido;Consultoría IA;1800.00;Nueva
+SOL-ERR-04;15/11/2026;Servicio Fuera de Lista;err4@example.com;Soporte TI;2000.00;Nueva
+SOL-ERR-05;15/11/2026;Estado Fuera de Lista;err5@example.com;Automatización;2100.00;Archivada
+SOL-ERR-06;15/11/2026;Monto Vacío S.A.;err6@example.com;Agentes IA;;Nueva
+SOL-ERR-07;15/11/2026;Monto Negativo S.A.;err7@example.com;Datos;-350.00;Cotizada
+SOL-ERR-08;15/11/2026;Monto No Numérico;err8@example.com;Datos;mil soles;Nueva
+SOL-ERR-09;15/11/2026;Monto Con Coma S.A.;err9@example.com;Consultoría IA;1500,50;En proceso
+SOL-SEC-01;18/11/2026;<script>alert(1)</script>;xss@example.com;Agentes IA;2500.00;Nueva
+SOL-SEC-01;18/11/2026;Código Duplicado Interno;dup@example.com;Datos;1900.00;Nueva
+SOL-SEC-02;19/11/2026;=HYPERLINK("http://example.com");formula@example.com;Automatización;3100.00;Cotizada
