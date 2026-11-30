@@ -110,6 +110,13 @@ Columnas obligatorias (en cualquier archivo UTF-8 con o sin BOM, separador `,` o
 | Exfiltración o carga de scripts maliciosos | CDN con versiones fijas y hashes SRI (`sha384`), `object-src 'none'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`. |
 | Filtración de secretos en repositorio o frontend | Ningún secreto en el repo; `/api/config` solo entrega `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `TURNSTILE_SITE_KEY`. |
 
+### Revisión en Security Advisor de Supabase
+
+El análisis de **Security Advisor** reportó **0 errores** y **2 advertencias aceptadas**:
+
+1. **`es_admin()` ejecutable por `authenticated`**: es necesario para evaluar las políticas RLS en PostgreSQL y únicamente consulta el rol del propio usuario autenticado (`auth.uid()`), sin exponer datos de otros perfiles.
+2. **Leaked password protection desactivada**: esta función depende del plan de Supabase (no disponible en el plan Free); el riesgo se mitiga usando contraseñas de 12+ caracteres para las cuentas demo, protección CAPTCHA con Cloudflare Turnstile y registro público desactivado.
+
 ## Limitaciones conocidas
 
 - La aplicación asume un volumen moderado por usuario (~35 solicitudes semanales; límite de 1000 filas por carga CSV), cargando los registros visibles en memoria para filtrado y análisis inmediato.

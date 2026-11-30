@@ -151,3 +151,7 @@ GRANT UPDATE (
   owner_id
 ) ON TABLE public.solicitudes TO authenticated;
 GRANT EXECUTE ON FUNCTION public.es_admin() TO authenticated;
+
+-- Endurecimiento de la función interna de RLS automático de Supabase:
+-- no requiere ejecución directa desde API por roles públicos ni autenticados.
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
