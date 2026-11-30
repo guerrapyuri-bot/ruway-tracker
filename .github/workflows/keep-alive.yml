@@ -20,5 +20,5 @@ jobs:
           fi
           curl --fail --silent --show-error \
             -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            "$SUPABASE_URL/rest/v1/" > /dev/null
+            "$SUPABASE_URL/auth/v1/health" > /dev/null
           echo "Consulta keep-alive exitosa"
