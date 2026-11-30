@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ruway Tracker — Gestión de Solicitudes de Cotización</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"
+      integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u"
+      crossorigin="anonymous"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/papaparse@5.5.2/papaparse.min.js"
+      integrity="sha384-YNHmYmIriKcWf3y5yKEwjt+0pGv5NBpsVoy1Mj8kP4f5NC3eSemAeYKOWE5YVkd3"
+      crossorigin="anonymous"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"
+      integrity="sha384-XcdcwHqIPULERb2yDEM4R0XaQKU3YnDsrTmjACBZyfdVVqjh6xQ4/DCMd7XLcA6Y"
+      crossorigin="anonymous"
+      defer
+    ></script>
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+      async
+      defer
+    ></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <section id="loading-view" class="card auth-card" aria-live="polite">
+        <h1>Ruway Tracker</h1>
+        <p class="muted">Cargando configuración de seguridad...</p>
+      </section>
+
+      <section id="login-view" class="card auth-card is-hidden" aria-labelledby="login-title">
+        <header class="auth-header">
+          <h1 id="login-title">Ruway Tracker</h1>
+          <p class="muted">Acceso comercial para gestión de solicitudes de cotización</p>
+        </header>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Correo electrónico</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              required
+              maxlength="254"
+              placeholder="usuario@empresa.com"
+            />
+          </div>
+
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Ingresa tu contraseña"
+            />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Verificación de seguridad</span>
+            <div id="turnstile-container" class="turnstile-box"></div>
+            <p id="turnstile-status" class="field-hint" aria-live="polite"></p>
+          </div>
+
+          <p id="login-error" class="alert alert-error is-hidden" role="alert" aria-live="assertive"></p>
+
+          <button id="login-submit" type="submit" class="btn btn-primary btn-full">
+            Iniciar sesión
+          </button>
+        </form>
+      </section>
+
+      <section id="app-view" class="is-hidden" aria-label="Panel principal">
+        <header class="topbar card">
+          <div>
+            <h1>Ruway Tracker</h1>
+            <p id="user-summary" class="muted"></p>
+          </div>
+          <div class="topbar-actions">
+            <span id="role-badge" class="badge"></span>
+            <span id="scope-badge" class="badge badge-outline"></span>
+            <button id="btn-logout" type="button" class="btn btn-secondary">Cerrar sesión</button>
+          </div>
+        </header>
+
+        <p id="global-feedback" class="alert is-hidden" role="status" aria-live="polite"></p>
+
+        <div class="grid-two">
+          <section class="card" aria-labelledby="form-title">
+            <div class="section-header">
+              <h2 id="form-title">Registrar solicitud</h2>
+              <button id="btn-cancel-edit" type="button" class="btn btn-link is-hidden">
+                Cancelar edición
+              </button>
+            </div>
+
+            <form id="solicitud-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="input-codigo">Código</label>
+                  <input
+                    id="input-codigo"
+                    name="codigo"
+                    type="text"
+                    maxlength="50"
+                    required
+                    placeholder="SOL-001"
+                    aria-describedby="err-codigo"
+                  />
+                  <p id="err-codigo" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="input-fecha">Fecha de solicitud</label>
+                  <input
+                    id="input-fecha"
+                    name="fecha_solicitud"
+                    type="date"
+                    required
+                    aria-describedby="err-fecha_solicitud"
+                  />
+                  <p id="err-fecha_solicitud" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="input-cliente">Cliente</label>
+                  <input
+                    id="input-cliente"
+                    name="cliente"
+                    type="text"
+                    maxlength="150"
+                    required
+                    placeholder="Empresa S.A.C."
+                    aria-describedby="err-cliente"
+                  />
+                  <p id="err-cliente" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="input-email">Correo de contacto</label>
+                  <input
+                    id="input-email"
+                    name="email"
+                    type="email"
+                    maxlength="254"
+                    required
+                    placeholder="contacto@example.com"
+                    aria-describedby="err-email"
+                  />
+                  <p id="err-email" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="input-servicio">Servicio</label>
+                  <select
+                    id="input-servicio"
+                    name="servicio"
+                    required
+                    aria-describedby="err-servicio"
+                  >
+                    <option value="">Selecciona un servicio</option>
+                    <option value="Consultoría IA">Consultoría IA</option>
+                    <option value="Automatización">Automatización</option>
+                    <option value="Datos">Datos</option>
+                    <option value="Agentes IA">Agentes IA</option>
+                  </select>
+                  <p id="err-servicio" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="input-monto">Monto estimado (S/)</label>
+                  <input
+                    id="input-monto"
+                    name="monto_estimado"
+                    type="text"
+                    inputmode="decimal"
+                    required
+                    placeholder="1500.00"
+                    aria-describedby="err-monto_estimado"
+                  />
+                  <p id="err-monto_estimado" class="field-error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="input-estado">Estado</label>
+                  <select id="input-estado" name="estado" required aria-describedby="err-estado">
+                    <option value="">Selecciona un estado</option>
+                    <option value="Nueva">Nueva</option>
+                    <option value="En proceso">En proceso</option>
+                    <option value="Cotizada">Cotizada</option>
+                    <option value="Ganada">Ganada</option>
+                    <option value="Perdida">Perdida</option>
+                  </select>
+                  <p id="err-estado" class="field-error" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button id="btn-guardar" type="submit" class="btn btn-primary" disabled>
+                  Guardar
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="csv-title">
+            <h2 id="csv-title">Carga masiva desde CSV</h2>
+            <p class="muted">
+              Columnas requeridas: <code>codigo</code>, <code>fecha_solicitud</code>,
+              <code>cliente</code>, <code>email</code>, <code>servicio</code>,
+              <code>monto_estimado</code>, <code>estado</code>. Máximo 1 MB y 1000 filas.
+            </p>
+
+            <div class="field">
+              <label for="csv-file">Archivo CSV (UTF-8 con o sin BOM, separador coma o punto y coma)</label>
+              <input id="csv-file" type="file" accept=".csv,text/csv" />
+            </div>
+
+            <div class="form-actions">
+              <button id="btn-importar-csv" type="button" class="btn btn-primary" disabled>
+                Importar CSV
+              </button>
+            </div>
+
+            <p id="csv-summary" class="alert is-hidden" role="status" aria-live="polite"></p>
+
+            <div id="csv-errors-wrapper" class="table-scroll is-hidden">
+              <h3>Detalle de errores de importación</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fila</th>
+                    <th scope="col">Código</th>
+                    <th scope="col">Campo</th>
+                    <th scope="col">Motivo</th>
+                  </tr>
+                </thead>
+                <tbody id="csv-errors-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="analysis-title">
+          <div class="section-header">
+            <div>
+              <h2 id="analysis-title">Análisis e indicadores</h2>
+              <p id="analysis-scope" class="muted"></p>
+            </div>
+            <button id="btn-analizar" type="button" class="btn btn-primary">Analizar</button>
+          </div>
+
+          <div id="analysis-results" class="is-hidden">
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <span class="kpi-label">Total solicitudes</span>
+                <strong id="kpi-total" class="kpi-value">0</strong>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">Tasa de cierre</span>
+                <strong id="kpi-tasa-cierre" class="kpi-value">0.0%</strong>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">Monto en cartera</span>
+                <strong id="kpi-monto-cartera" class="kpi-value">S/ 0.00</strong>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">Nueva / En proceso / Cotizada</span>
+                <strong id="kpi-estados-activos" class="kpi-value">0 / 0 / 0</strong>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">Ganada / Perdida</span>
+                <strong id="kpi-estados-cerrados" class="kpi-value">0 / 0</strong>
+              </article>
+            </div>
+
+            <div class="chart-wrapper">
+              <canvas id="chart-servicios" aria-label="Solicitudes por servicio" role="img"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="table-title">
+          <div class="section-header">
+            <div>
+              <h2 id="table-title">Solicitudes registradas</h2>
+              <p id="table-count" class="muted"></p>
+            </div>
+            <button id="btn-exportar-csv" type="button" class="btn btn-secondary">
+              Exportar CSV filtrado
+            </button>
+          </div>
+
+          <div class="filters-bar">
+            <div class="field">
+              <label for="filtro-estado">Filtrar por estado</label>
+              <select id="filtro-estado">
+                <option value="">Todos los estados</option>
+                <option value="Nueva">Nueva</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Cotizada">Cotizada</option>
+                <option value="Ganada">Ganada</option>
+                <option value="Perdida">Perdida</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filtro-servicio">Filtrar por servicio</label>
+              <select id="filtro-servicio">
+                <option value="">Todos los servicios</option>
+                <option value="Consultoría IA">Consultoría IA</option>
+                <option value="Automatización">Automatización</option>
+                <option value="Datos">Datos</option>
+                <option value="Agentes IA">Agentes IA</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Correo</th>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Monto (S/)</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="solicitudes-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
