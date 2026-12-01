@@ -293,6 +293,31 @@
           </div>
         </section>
 
+        <section class="card" aria-labelledby="atender-title">
+          <div class="section-header">
+            <h2 id="atender-title">Atender hoy</h2>
+            <button id="btn-exportar-atender" type="button" class="btn btn-secondary" disabled>
+              Exportar Atender hoy a CSV
+            </button>
+          </div>
+          <p id="atender-empty" class="muted">No hay solicitudes vencidas ni próximas a vencer.</p>
+          <div id="atender-table" class="table-scroll is-hidden">
+            <table class="data-table" aria-labelledby="atender-title">
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Monto (S/)</th>
+                  <th scope="col">Fecha límite</th>
+                  <th scope="col">SLA de respuesta</th>
+                </tr>
+              </thead>
+              <tbody id="atender-body"></tbody>
+            </table>
+          </div>
+        </section>
+
         <section class="card" aria-labelledby="table-title">
           <div class="section-header">
             <div>
@@ -340,6 +365,7 @@
                   <th scope="col">Servicio</th>
                   <th scope="col">Monto (S/)</th>
                   <th scope="col">Estado</th>
+                  <th scope="col">SLA de respuesta</th>
                   <th scope="col">Acciones</th>
                 </tr>
               </thead>

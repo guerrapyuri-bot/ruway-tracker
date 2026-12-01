@@ -104,6 +104,21 @@ p {
   color: var(--muted);
 }
 
+.sla-vencida {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.sla-pronto {
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.sla-enPlazo {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
 .grid-two {
   display: grid;
   grid-template-columns: 1fr 1fr;

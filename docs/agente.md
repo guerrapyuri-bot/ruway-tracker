@@ -123,3 +123,39 @@
 - **Frontend accesible y seguro (`public/index.html`, `public/styles.css`, `public/app.js`)**: autenticación Supabase + Turnstile, control por rol, formulario reactivo, importación CSV con inserción resiliente por fila, filtros, análisis con Chart.js, exportación CSV segura y renderizado exclusivo con `textContent`.
 - **Datos y CI/CD (`data/`, `.github/workflows/`)**: los 3 CSV de prueba y workflows de pruebas automáticas y `keep-alive`.
 - **Documentación (`README.md`, `docs/agente.md`)**: guía completa sin claves ni credenciales.
+
+## Prompt de la v2
+
+> Contexto: este repositorio es "Ruway Tracker", una app web estática (HTML, CSS y JS sin framework) con Supabase (Auth + Postgres con RLS) y despliegue en Vercel, para dar seguimiento a solicitudes de cotización. La versión v1 la construyó otro agente (Google Antigravity), cuya cuota se agotó; tú harás la mejora v2. Antes de cambiar nada, lee README.md, docs/agente.md, logic.js, la carpeta tests/ y public/ para entender la estructura. Si algo no puedes hacer o verificar, dímelo; no inventes resultados. Pide mi aprobación antes de git push y de desplegar.
+>
+> Paso 0 (pendiente de la v1): ejecuta git status. Si hay cambios sin commit relacionados con el keep-alive (función public.keepalive(), POST a /rest/v1/rpc/keepalive en .github/workflows/keep-alive.yml), revísalos, muéstrame el diff, haz commit con un mensaje descriptivo en español y súbelos.
+>
+> Mejora v2. Observé que la app resume los datos pero no indica qué solicitudes atender primero: tengo 22 solicitudes y algunas siguen en estado Nueva desde el 2 de noviembre sin ninguna alerta. Implementa:
+>
+> 1. SLA de respuesta: la fecha límite es el segundo día hábil posterior a fecha_solicitud. No se cuentan sábados ni domingos, ni las fechas de una lista configurable de feriados (vacía por defecto, documentada en el README como limitación). Aplica solo a los estados Nueva y En proceso; los demás no llevan semáforo.
+> 2. Semáforo según la fecha de hoy en America/Lima:
+>    - Vencida (rojo): hoy es posterior a la fecha límite.
+>    - Vence pronto (ámbar): la fecha límite es hoy o el siguiente día hábil.
+>    - En plazo (verde): cualquier otro caso.
+>    Muéstralo como columna en la tabla, con texto además del color (accesibilidad).
+> 3. Sección "Atender hoy" encima de la tabla: solicitudes vencidas y por vencer, ordenadas por fecha límite y luego por monto descendente. Respeta el rol: el vendedor ve solo las suyas (los datos ya vienen filtrados por RLS; no cambies la base de datos).
+> 4. Botón para exportar "Atender hoy" a CSV, con la misma protección contra fórmulas que la exportación existente.
+> 5. Funciones puras nuevas en logic.js que reciban "hoy" como parámetro, con pruebas en tests/ que cubran:
+>    - Solicitud del viernes 27/11/2026: fecha límite martes 01/12/2026.
+>    - Revisada el lunes 30/11/2026: ámbar.
+>    - Revisada el miércoles 02/12/2026: rojo.
+>    - Estado Cotizada: sin semáforo.
+>    - Un feriado dentro del plazo corre la fecha límite un día hábil.
+>
+>    Ejecuta npm test y muéstrame el resultado. Todas las pruebas, nuevas y existentes, deben pasar.
+> 6. Mantén las reglas de seguridad de la v1: datos mostrados solo con textContent (nunca innerHTML) y sin claves en el repositorio.
+> 7. Actualiza README.md y docs/agente.md (agrega este prompt y explica que la v2 se hizo con Codex porque se agotó la cuota de Antigravity).
+> 8. Haz commit, crea el tag v2 y, tras mi aprobación, haz git push (rama y tag) y despliega con: npx vercel deploy --prod --yes
+
+## Resumen de la v2
+
+Codex implementó la v2 porque se agotó la cuota de Google Antigravity, el agente que construyó la v1.
+
+- Se añadió el SLA de dos días hábiles con fecha de referencia en Lima y una lista configurable de feriados.
+- La sección «Atender hoy» usa los registros visibles por RLS y prioriza por fecha límite y monto. Su CSV reutiliza la protección contra fórmulas de la exportación original.
+- Las pruebas cubren los plazos, el semáforo, los feriados, el orden y la seguridad de la exportación.

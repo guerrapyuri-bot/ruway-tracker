@@ -15,6 +15,14 @@ export const ESTADOS = Object.freeze([
 
 export const ESTADOS_CARTERA = Object.freeze(['Nueva', 'En proceso', 'Cotizada']);
 
+export const FERIADOS_SLA = Object.freeze([]);
+
+export const SEMAFORO_SLA = Object.freeze({
+  vencida: 'Vencida',
+  pronto: 'Vence pronto',
+  enPlazo: 'En plazo',
+});
+
 export const COLUMNAS_CSV = Object.freeze([
   'codigo',
   'fecha_solicitud',
@@ -94,6 +102,48 @@ export function esFechaNoFutura(fechaIso, hoyIso) {
   const hoyNormalizado = parsearFecha(hoyIso);
   if (!fechaNormalizada || !hoyNormalizado) return false;
   return fechaNormalizada <= hoyNormalizado;
+}
+
+function sumarDiasHabiles(fechaIso, dias, feriados) {
+  const fecha = new Date(`${fechaIso}T00:00:00Z`);
+  let fechaActual = fechaIso;
+  while (dias > 0) {
+    fecha.setUTCDate(fecha.getUTCDate() + 1);
+    fechaActual = fecha.toISOString().slice(0, 10);
+    const diaSemana = fecha.getUTCDay();
+    if (diaSemana !== 0 && diaSemana !== 6 && !feriados.includes(fechaActual)) {
+      dias -= 1;
+    }
+  }
+  return fechaActual;
+}
+
+export function calcularSla(solicitud, hoy, feriados = FERIADOS_SLA) {
+  if (solicitud.estado !== 'Nueva' && solicitud.estado !== 'En proceso') return null;
+
+  const fechaSolicitud = parsearFecha(solicitud.fecha_solicitud);
+  const hoyIso = parsearFecha(hoy);
+  if (!fechaSolicitud || !hoyIso) return null;
+
+  const fecha_limite = sumarDiasHabiles(fechaSolicitud, 2, feriados);
+  let semaforo = 'enPlazo';
+  if (fecha_limite < hoyIso) {
+    semaforo = 'vencida';
+  } else if (fecha_limite <= sumarDiasHabiles(hoyIso, 1, feriados)) {
+    semaforo = 'pronto';
+  }
+
+  return { fecha_limite, semaforo };
+}
+
+export function obtenerSolicitudesAtenderHoy(solicitudes, hoy, feriados = FERIADOS_SLA) {
+  return solicitudes
+    .map((solicitud) => ({ solicitud, sla: calcularSla(solicitud, hoy, feriados) }))
+    .filter(({ sla }) => sla && sla.semaforo !== 'enPlazo')
+    .sort((a, b) =>
+      a.sla.fecha_limite.localeCompare(b.sla.fecha_limite) ||
+      Number(b.solicitud.monto_estimado) - Number(a.solicitud.monto_estimado)
+    );
 }
 
 export function parsearMonto(valor) {
@@ -435,11 +485,11 @@ export function escaparCampoCsv(valor, delimitador = ',') {
   return seguro;
 }
 
-export function generarCsvExportacion(solicitudes, delimitador = ',') {
+export function generarCsvExportacion(solicitudes, delimitador = ',', columnas = COLUMNAS_CSV) {
   const lista = Array.isArray(solicitudes) ? solicitudes : [];
-  const cabecera = COLUMNAS_CSV.join(delimitador);
+  const cabecera = columnas.join(delimitador);
   const filas = lista.map((item) =>
-    COLUMNAS_CSV.map((col) => escaparCampoCsv(item?.[col] ?? '', delimitador)).join(delimitador)
+    columnas.map((col) => escaparCampoCsv(item?.[col] ?? '', delimitador)).join(delimitador)
   );
   return `\uFEFF${[cabecera, ...filas].join('\r\n')}`;
 }

@@ -1,11 +1,15 @@
 import {
+  COLUMNAS_CSV,
+  SEMAFORO_SLA,
   SERVICIOS,
   calcularKpis,
+  calcularSla,
   detectarDelimitadorCsv,
   filtrarSolicitudes,
   generarCsvExportacion,
   limpiarBom,
   obtenerFechaHoyLima,
+  obtenerSolicitudesAtenderHoy,
   validarArchivoCsvBasico,
   validarCabecerasCsv,
   validarFilasCsv,
@@ -72,6 +76,10 @@ const el = {
   btnExportarCsv: document.getElementById('btn-exportar-csv'),
   tableCount: document.getElementById('table-count'),
   solicitudesBody: document.getElementById('solicitudes-body'),
+  atenderBody: document.getElementById('atender-body'),
+  atenderEmpty: document.getElementById('atender-empty'),
+  atenderTable: document.getElementById('atender-table'),
+  btnExportarAtender: document.getElementById('btn-exportar-atender'),
 };
 
 const fieldInputs = {
@@ -123,6 +131,10 @@ function clearAppState() {
   state.editingId = null;
   state.touchedFields.clear();
   el.solicitudesBody.replaceChildren();
+  el.atenderBody.replaceChildren();
+  el.btnExportarAtender.disabled = true;
+  setHidden(el.atenderTable, true);
+  setHidden(el.atenderEmpty, false);
   el.csvErrorsBody.replaceChildren();
   setHidden(el.csvErrorsWrapper, true);
   setHidden(el.analysisResults, true);
@@ -262,7 +274,50 @@ function startEditSolicitud(item) {
   el.inputCodigo.focus();
 }
 
+function appendTextCells(row, texts) {
+  texts.forEach((text) => {
+    const td = document.createElement('td');
+    td.textContent = text;
+    row.appendChild(td);
+  });
+}
+
+function appendSlaCell(row, sla) {
+  const td = document.createElement('td');
+  if (sla) {
+    const badge = document.createElement('span');
+    badge.className = `badge sla-${sla.semaforo}`;
+    badge.textContent = SEMAFORO_SLA[sla.semaforo];
+    td.appendChild(badge);
+  } else {
+    td.textContent = '—';
+  }
+  row.appendChild(td);
+}
+
+function renderAtenderHoy(pendientes) {
+  el.atenderBody.replaceChildren();
+  el.btnExportarAtender.disabled = pendientes.length === 0;
+  setHidden(el.atenderTable, pendientes.length === 0);
+  setHidden(el.atenderEmpty, pendientes.length > 0);
+
+  pendientes.forEach(({ solicitud, sla }) => {
+    const row = document.createElement('tr');
+    appendTextCells(row, [
+      solicitud.codigo,
+      solicitud.cliente,
+      solicitud.estado,
+      formatCurrency(solicitud.monto_estimado),
+      sla.fecha_limite,
+    ]);
+    appendSlaCell(row, sla);
+    el.atenderBody.appendChild(row);
+  });
+}
+
 function renderSolicitudesTable() {
+  const hoy = obtenerFechaHoyLima();
+  renderAtenderHoy(obtenerSolicitudesAtenderHoy(state.solicitudes, hoy));
   const filtradas = filtrarSolicitudes(state.solicitudes, {
     estado: el.filtroEstado.value,
     servicio: el.filtroServicio.value,
@@ -274,7 +329,7 @@ function renderSolicitudesTable() {
   if (filtradas.length === 0) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 8;
+    cell.colSpan = 9;
     cell.className = 'muted';
     cell.textContent = 'No hay solicitudes que coincidan con los filtros actuales.';
     row.appendChild(cell);
@@ -297,11 +352,8 @@ function renderSolicitudesTable() {
       item.estado,
     ];
 
-    cells.forEach((text) => {
-      const td = document.createElement('td');
-      td.textContent = text;
-      row.appendChild(td);
-    });
+    appendTextCells(row, cells);
+    appendSlaCell(row, calcularSla(item, hoy));
 
     const actionsTd = document.createElement('td');
     const actionsWrap = document.createElement('div');
@@ -735,14 +787,30 @@ function handleExportCsv() {
     servicio: el.filtroServicio.value,
   });
 
-  const csvContent = generarCsvExportacion(filtradas);
+  descargarCsv(generarCsvExportacion(filtradas), `ruway-solicitudes-${obtenerFechaHoyLima()}.csv`);
+}
+
+function handleExportAtenderHoy() {
+  const hoy = obtenerFechaHoyLima();
+  const pendientes = obtenerSolicitudesAtenderHoy(state.solicitudes, hoy);
+  renderAtenderHoy(pendientes);
+  if (pendientes.length === 0) return;
+
+  const filas = pendientes.map(({ solicitud, sla }) => ({
+    ...solicitud,
+    fecha_limite: sla.fecha_limite,
+    semaforo: SEMAFORO_SLA[sla.semaforo],
+  }));
+  const csv = generarCsvExportacion(filas, ',', [...COLUMNAS_CSV, 'fecha_limite', 'semaforo']);
+  descargarCsv(csv, `ruway-atender-hoy-${hoy}.csv`);
+}
+
+function descargarCsv(csvContent, nombre) {
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  const hoy = obtenerFechaHoyLima();
-
   link.href = url;
-  link.download = `ruway-solicitudes-${hoy}.csv`;
+  link.download = nombre;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -783,6 +851,16 @@ function bindEvents() {
   el.filtroEstado.addEventListener('change', renderSolicitudesTable);
   el.filtroServicio.addEventListener('change', renderSolicitudesTable);
   el.btnExportarCsv.addEventListener('click', handleExportCsv);
+  el.btnExportarAtender.addEventListener('click', handleExportAtenderHoy);
+  let fechaPanel = obtenerFechaHoyLima();
+  const actualizarFechaPanel = () => {
+    const hoy = obtenerFechaHoyLima();
+    if (!state.session || hoy === fechaPanel) return;
+    fechaPanel = hoy;
+    renderSolicitudesTable();
+  };
+  window.addEventListener('focus', actualizarFechaPanel);
+  window.setInterval(actualizarFechaPanel, 60_000);
 }
 
 async function init() {

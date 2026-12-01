@@ -88,6 +88,16 @@ Columnas obligatorias (en cualquier archivo UTF-8 con o sin BOM, separador `,` o
 | `monto_estimado` | Numérico `>= 0` usando punto decimal (se quita `S/` y espacios; rechaza comas) |
 | `estado` | `Nueva`, `En proceso`, `Cotizada`, `Ganada` o `Perdida` |
 
+## SLA de respuesta y Atender hoy
+
+El SLA de **Nueva** y **En proceso** vence el segundo día hábil posterior a la fecha de solicitud. El conteo omite sábados, domingos y los feriados configurados. La columna **SLA de respuesta** muestra texto y color según la fecha de hoy en **America/Lima**.
+
+- **Vencida** (rojo) cuando ya pasó la fecha límite.
+- **Vence pronto** (ámbar) cuando la fecha límite es hoy o el siguiente día hábil.
+- **En plazo** (verde) en los demás casos.
+
+**Atender hoy** reúne las solicitudes vencidas y próximas a vencer entre todos los registros visibles para el usuario, con independencia de los filtros de la tabla principal. Ordena por fecha límite ascendente y, en caso de empate, por monto estimado descendente. Su CSV conserva ese orden, agrega `fecha_limite` y `semaforo` y aplica la misma protección contra fórmulas que la exportación filtrada.
+
 ## Roles y permisos
 
 | Capacidad | `admin` | `vendedor` |
@@ -120,6 +130,7 @@ El análisis de **Security Advisor** reportó **0 errores** y **2 advertencias a
 
 ## Limitaciones conocidas
 
+- La lista de feriados del SLA está vacía por defecto. Para excluir feriados, agrega sus fechas en formato `AAAA-MM-DD` a `FERIADOS_SLA` en `public/logic.js` y vuelve a desplegar. Las fechas se mantienen manualmente.
 - La aplicación asume un volumen moderado por usuario (~35 solicitudes semanales; límite de 1000 filas por carga CSV), cargando los registros visibles en memoria para filtrado y análisis inmediato.
 - La validación de fecha "no posterior a hoy (`America/Lima`)" se ejecuta en `logic.js` tanto en formulario como en importación CSV (en PostgreSQL no se usa `now()` dentro de `CHECK` por no ser inmutable).
 - Si un código ya fue registrado por otro vendedor (oculto por RLS), la detección ocurre al intentar insertar en base de datos (`23505`), informándose fila por fila sin interrumpir las demás filas válidas.
